@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # The app starts, shows its setup page and quits; the log lists what this Chromium says it plays.
+      - name: Smoke test
+        run: xvfb-run -a npx electron . --no-sandbox
+        env:
+          LILIN_SMOKE_TEST: '1'

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lilin</title>
+  <link rel="stylesheet" href="setup.css">
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <img class="mark" src="icon.png" alt="" width="72" height="72">
+
+    <!-- first run and Change server -->
+    <form id="setup" hidden>
+      <h1 data-t="title">Connect to your Lilin</h1>
+      <p class="lede" data-t="lede">The address you open Lilin at in your browser.</p>
+      <label class="field">
+        <span class="sr-only" data-t="label">Server address</span>
+        <input id="address" type="text" inputmode="url" autocomplete="url" spellcheck="false" autocapitalize="off" placeholder="lilin.example.com" required>
+      </label>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button type="submit" class="primary" id="connect" data-t="connect">Connect</button>
+      <button type="button" class="quiet" id="cancel" data-t="cancel" hidden>Cancel</button>
+      <p class="tip" data-t="tip">Tip: on Lilin’s site, the download button shows the address and can open the app for you.</p>
+    </form>
+
+    <!-- the server didn't answer -->
+    <section id="offline" hidden>
+      <h1 data-t="offTitle">Lilin isn’t answering</h1>
+      <p class="lede"><span data-t="offLede">Couldn’t reach</span> <strong id="host"></strong></p>
+      <p class="detail" id="detail"></p>
+      <button type="button" class="primary" id="retry" data-t="retry">Try again</button>
+      <button type="button" class="quiet" id="change" data-t="change">Change server</button>
+    </section>
+  </main>
+  <p class="version" id="version"></p>
+  <script src="setup.js"></script>
+</body>
+</html>

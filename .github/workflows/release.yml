@@ -1,0 +1,77 @@
+name: Release
+
+# A published GitHub release (tag vX.Y.Z, matching package.json) gets the Windows installer and the Linux AppImage,
+# under fixed names so releases/latest/download/<name> always points at the newest:
+#   Lilin-Setup.exe   Lilin.AppImage   (+ latest.yml, latest-linux.yml and the blockmap for the auto-updater)
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and upload (e.g. v0.1.0)
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.release.tag_name || inputs.tag }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+          - os: ubuntu-latest
+            target: --linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag matches package.json
+        shell: bash
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          [ "$version" = "$TAG" ] || { echo "Tag $TAG but package.json says $version"; exit 1; }
+      - run: npm ci
+      - run: npm test
+      - name: Build
+        run: npx electron-builder ${{ matrix.target }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            dist/Lilin-Setup.exe
+            dist/Lilin-Setup.exe.blockmap
+            dist/latest.yml
+            dist/Lilin.AppImage
+            dist/latest-linux.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TAG" --notes "Lilin desktop $TAG"
+          gh release upload "$TAG" dist/* -R "$GITHUB_REPOSITORY" --clobber

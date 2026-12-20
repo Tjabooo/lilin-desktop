@@ -1,0 +1,90 @@
+{
+  "name": "lilin-desktop",
+  "productName": "Lilin",
+  "version": "0.1.0",
+  "description": "Lilin for Windows and Linux: your Lilin media server in a window of its own, playing more files as they are.",
+  "main": "src/main.js",
+  "desktopName": "lilin-desktop.desktop",
+  "author": "Tjabooo",
+  "license": "MIT",
+  "homepage": "https://github.com/Tjabooo/lilin-desktop",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tjabooo/lilin-desktop.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.tjabooo.lilin",
+    "productName": "Lilin",
+    "copyright": "Copyright © 2026 Tjabooo",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "protocols": [
+      {
+        "name": "Lilin",
+        "schemes": [
+          "lilin"
+        ]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Tjabooo",
+        "repo": "lilin-desktop"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "artifactName": "Lilin-Setup.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Lilin",
+      "uninstallDisplayName": "Lilin",
+      "deleteAppDataOnUninstall": false
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "AudioVideo",
+      "executableName": "lilin-desktop",
+      "artifactName": "Lilin.${ext}",
+      "synopsis": "Your Lilin media server in a window of its own"
+    }
+  }
+}
